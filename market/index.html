@@ -3,41 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>主题与版式市场</title>
+<title>主题市场</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
 <script src="data.js"></script>
 <style>
-:root{--ink:#1b2440;--ink2:#4a5470;--muted:#8a93a8;--line:#e3e7ee;--bg:#f4f6f9;--panel:#fff;--accent:#1D3A7A;--accent2:#e8eef9;--ok:#0a7d4f;
+:root{--ink:#1f2540;--ink2:#4c5372;--muted:#8b91a8;--line:#e7e9f2;--bg:#f2f3f8;--panel:#fff;--accent:#4f5bd5;--accent2:#eef0ff;--ok:#0a7d4f;
+  --grad:linear-gradient(90deg,#3a62f4,#8a5cf6);--navy:#151c3e;
   --font:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font)}
 button{font:inherit;color:inherit;cursor:pointer}
-.top{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.top h1{font-size:18px;margin:0;font-weight:650}
-.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
-.top .ttl{flex:1;min-width:220px}
-.cur{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
-.cur span{padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--ink2)}
+a{text-decoration:none;color:inherit;cursor:pointer}
+/* 平台外壳 */
+.nav{height:52px;background:var(--navy);display:flex;align-items:center;gap:24px;padding:0 20px;color:#fff}
+.logo{font-weight:800;letter-spacing:2px;font-size:20px;background:linear-gradient(90deg,#7ea6ff,#c3a0ff);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+.menu{display:flex;gap:4px;flex:1;min-width:0;overflow:auto;scrollbar-width:none}
+.menu a{color:rgba(255,255,255,.68);padding:6px 12px;border-radius:6px;font-size:14px;white-space:nowrap}
+.menu a.on{color:#fff;background:rgba(255,255,255,.13);font-weight:600}
+.nr{display:flex;align-items:center;gap:14px;flex:none;font-size:13px;color:rgba(255,255,255,.75)}
+.nr .av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}
+.shell{display:flex;min-height:calc(100vh - 52px)}
+.sb{width:200px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px 0}
+.sb h4{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:10px 18px 4px;font-weight:600}
+.sb h4 i{width:16px;height:16px;border-radius:4px;background:var(--grad);display:block}
+.sb a{display:block;padding:9px 18px 9px 41px;font-size:13.5px;color:var(--ink2);border-left:3px solid transparent}
+.sb a:hover{background:#f7f8fc}
+.sb a.on{background:var(--accent2);color:#262b7a;border-left-color:#262b7a;font-weight:600}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column}
+.ptabs{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;overflow:auto;scrollbar-width:none}
+.ptabs a{padding:11px 16px;font-size:13.5px;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
+.ptabs a.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.ptabs a .x{margin-left:6px;color:var(--muted);font-weight:400}
+.panel{margin:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px 20px;min-width:0}
+.ph{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.ph .ttl{flex:1;min-width:240px}
+.ph h1{font-size:20px;margin:0;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.ph p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.cur{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center}
+.cur span{padding:2px 10px;border-radius:999px;background:#f5f6fb;border:1px solid var(--line);color:var(--ink2)}
 .cur b{font-weight:600;color:var(--ink)}
-.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;white-space:nowrap}
-.btn:hover{border-color:#c5ccd8}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pri:hover{background:#163068}
+.btn{border:1px solid #dfe2ee;background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#c3c8dc;color:var(--accent)}
+.btn.pri{background:var(--grad);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.07);color:#fff}
 .btn.dan{color:#b3261e}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.tabs{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:none;padding:10px 14px;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-.wrap{display:grid;grid-template-columns:392px minmax(0,1fr);gap:20px;padding:20px 24px;align-items:start}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.tabs{display:inline-flex;gap:2px;background:#f2f3f9;border-radius:10px;padding:3px;margin-top:14px}
+.tabs button{border:0;background:none;padding:6px 18px;border-radius:8px;font-size:13.5px;color:var(--ink2)}
+.tabs button small{color:var(--muted);font-size:11.5px;margin-left:4px}
+.tabs button.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(30,40,90,.12)}
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
-.seg{display:inline-flex;background:#e9edf3;border-radius:8px;padding:2px}
-.seg button{border:0;background:none;padding:4px 10px;border-radius:6px;font-size:12px;color:var(--ink2)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.seg{display:inline-flex;background:#f2f3f9;border-radius:999px;padding:2px}
+.seg button{border:0;background:none;padding:3px 11px;border-radius:999px;font-size:12px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s;min-width:0}
 .tc:hover{border-color:#c5ccd8}
-.tc.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2)}
+.tc:hover{border-color:#c3c8dc}
+.tc.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
 .tc .nm{display:flex;align-items:center;gap:6px;margin:8px 2px 2px;font-weight:600;font-size:13px}
 .tc .ds{margin:0 2px;color:var(--muted);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
 .tc .sw{display:flex;gap:3px;margin:6px 2px 2px}
@@ -72,12 +97,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chk small{color:var(--muted);font-size:11px}
 .sp{flex:1}
 .note{font-size:12px;color:#8a5a00;background:#fff8e8;border-radius:6px;padding:6px 10px}
-.stage{height:max(560px,calc(100vh - 250px));border-radius:12px;overflow:auto;border:1px solid var(--line);position:relative}
+.stage{height:max(520px,calc(100vh - 330px));border-radius:10px;overflow:auto;border:1px solid var(--line);position:relative;background:#f5f6fa}
+.scw{position:relative;overflow:hidden}
 .req{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .req summary{cursor:pointer;font-size:13px;color:var(--ink2)}
 .req pre{margin:8px 0 0;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--ink2);background:var(--bg);padding:10px;border-radius:8px}
 /* 舞台：整页 */
-.pg{display:flex;min-width:900px;height:100%;min-height:100%}
+.pg{display:flex;transform-origin:0 0;position:absolute;left:0;top:0}
 .pg .wbx{width:300px;flex:none;padding:12px 0 12px 12px;display:flex}
 .wbp{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .wbp .hd{padding:12px 14px;font-weight:600;font-size:13px}
@@ -131,7 +157,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fd input[type=text],.fd select{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:12px var(--font)}
 .fd .v{font:12px var(--mono);color:var(--ink2);min-width:34px;text-align:right}
 .gp{font-size:12px;font-weight:600;color:var(--ink);margin:12px 0 2px}
-/* 版式 */
+/* 卡片框形状 */
+.cdx.shp{display:block;overflow:visible}
+.sl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sin{position:absolute;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+.kx .sin{justify-content:center;align-items:center;text-align:center}
+.kx .ct{padding:0 4px;font-size:11.5px;font-weight:500;max-width:100%}
+.kx .cb{flex:none;padding:0 4px}
+.kx .kv{margin-top:0;font-size:clamp(13px,19cqw,26px)}
+.kx .kc{font-size:10.5px}
+@container (max-width:72px){.kx .ct{display:none}}
+.sc .nm b{font-weight:600;white-space:nowrap}
+.pick .cdx{cursor:crosshair}
+.pick .cdx:not(.msc):hover{outline:2px dashed #8a5cf6;outline-offset:3px}
+.sc .lt{height:84px;border-radius:8px;overflow:hidden}
+.sc .nm{margin-bottom:2px}
+.tag,.fit{white-space:nowrap}
+.sc svg{width:100%;height:100%;display:block}
+.fit{font-size:11px;padding:0 6px;border-radius:4px;line-height:18px;background:#f0ecff;color:#5b3fc4}
+.fit.all{background:#e8f3ff;color:#1d5fb8}
+.prop{background:#faf9ff;border:1px dashed #cfc6f5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink2);line-height:1.65}
+.prop b{color:var(--ink)}
+.prop code{font:11.5px var(--mono);background:#efeefc;padding:0 4px;border-radius:4px;color:#3d3fb8}
+/* 排版 */
 .lc .lt{height:118px;border-radius:8px;background:#eef1f5;padding:6px;overflow:hidden}
 .lc svg{width:100%;height:100%}
 .lay-ed{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -146,35 +194,56 @@ dialog::backdrop{background:rgba(16,24,40,.35)}
 .dl .row{display:flex;justify-content:flex-end;gap:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1b2440;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px);z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.sb{display:none}}
 @media (max-width:1000px){
-  .wrap{grid-template-columns:minmax(0,1fr);padding:16px}
+  .wrap{grid-template-columns:minmax(0,1fr)}
   .right{position:static}
-  .top,.tabs{padding-left:16px;padding-right:16px}
-  .stage{height:600px}
+  .panel{margin:12px 0;border-radius:0;border-left:0;border-right:0;padding:16px}
+  .nr span:not(.av){display:none}
+  .stage{height:auto;max-height:70vh}
 }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="ttl">
-    <h1>主题与版式市场</h1>
-    <p>原型 · 主题字段、图表配色和版式排法都由后端代码生成（looks.py、组件库、board.tidy），示例看板的数据是编造的</p>
-  </div>
-  <div class="cur" id="cur"></div>
-  <button class="btn" id="saveCur">把当前外观存为主题</button>
+<header class="nav">
+  <div class="logo">BOKE</div>
+  <nav class="menu"><a>首页</a><a class="on">智能问数</a><a>数据看板</a><a>数据开发</a><a>数据资产</a><a>系统管理</a></nav>
+  <div class="nr"><span>帮助文档</span><span class="av">吉</span></div>
 </header>
-<nav class="tabs" id="tabs">
-  <button data-tab="theme" class="on">主题</button>
-  <button data-tab="layout">版式</button>
-</nav>
-<main class="wrap">
-  <aside class="side" id="side"></aside>
-  <section class="right">
-    <div class="bar" id="bar"></div>
-    <div class="stage" id="stage"></div>
-    <details class="req" id="reqBox"><summary id="reqSum">点「套用」会发出的请求</summary><pre id="req"></pre></details>
-  </section>
-</main>
+<div class="shell">
+  <aside class="sb">
+    <h4><i></i>问数工作台</h4>
+    <a class="on">智能问数</a><a>ChatBI 看板</a><a>订阅任务</a><a>知识库</a>
+    <h4><i style="background:linear-gradient(90deg,#16a3a0,#3a62f4)"></i>运营管理</h4>
+    <a>模型配置</a><a>问数日志</a><a>审计看板</a>
+  </aside>
+  <div class="mn">
+    <div class="ptabs"><a>智能问数</a><a>模型配置</a><a>问数日志</a><a>审计看板</a><a class="on">主题市场<span class="x">×</span></a></div>
+    <section class="panel">
+      <div class="ph">
+        <div class="ttl">
+          <h1>主题市场</h1>
+          <p>给 ChatBI 看板挑外观。主题字段、图表配色、排版位置都由后端代码生成；示例看板的数是编造的。</p>
+        </div>
+        <div class="cur" id="cur"></div>
+        <button class="btn" id="saveCur">把当前外观存为主题</button>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="theme" class="on">主题</button>
+        <button data-tab="shape">版式<small>卡片框形状</small></button>
+        <button data-tab="layout">排版<small>卡片怎么排</small></button>
+      </nav>
+      <div class="wrap">
+        <aside class="side" id="side"></aside>
+        <section class="right">
+          <div class="bar" id="bar"></div>
+          <div class="stage" id="stage"></div>
+          <details class="req" id="reqBox"><summary id="reqSum">点「套用」会发出的请求</summary><pre id="req"></pre></details>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
 <dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
 <div class="toast" id="toast"></div>
 
@@ -233,6 +302,7 @@ let st = {
   tab: "theme", sel: "sonar", tone: "all", src: "all",
   pick: {card: true, workbench: true, composer: true, background: true},
   skin: {card: "biz", workbench: "biz", composer: "biz", background: "biz"},   // 当前看板 display.skin
+  shape: "theme", ssel: "star", scope: "board", cardShapes: {},
   layout: "standard", lsel: "standard", custom: {kpi: 4, chart: 2, short: 0.8},
   edit: null, etab: "card", last: null,
   said: "做一块示例游戏付费日报，看 11-20 到 12-03", reply: "按这个方案出了 10 张卡。"
@@ -357,28 +427,38 @@ function stageHtml(d, layKey, chartTheme) {
         <i style="background:${cp.send_background}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${cp.send_color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i>
       </div>
     </div></div></div>`;
-  const lay = M.arrange[layKey], maxY = Math.max(...Object.values(lay).map(l => l.y + l.h));
+  const lay = fitLayout(M.arrange[layKey]), maxY = Math.max(...Object.values(lay).map(l => l.y + l.h));
   const pbg = pageBg(d), dkPage = lum(pageBase(d)) < .3;
   const tcol = dkPage ? "#F2F5FA" : ((d.dashboard_title_style || {}).color || "#1b2440");
   let cards = "";
   for (const [cid, l] of Object.entries(lay)) {
-    const c = C[cid], pos = `left:calc(${l.x / COLS * 100}% + 6px);width:calc(${l.w / COLS * 100}% - 12px);top:${l.y * ROW + 6}px;height:${l.h * ROW - 12}px;`;
+    const c = C[cid], X = l.x / COLS * CW + 6, Y = l.y * ROW + 6, W = l.w / COLS * CW - 12, H = l.h * ROW - 12;
+    const pos = `left:${X}px;top:${Y}px;width:${W}px;height:${H}px;`;
     if (cid === M.board.mascot) { cards += `<div class="cdx msc" style="${pos}"><img src="${IMG}mascot.png" alt="看板娘"></div>`; continue; }
-    const ts = d.card_title_style || {}, title = c.title ? `<div class="ct${ts.divider ? " dv" : ""}" style="color:${ik.ink};${ts.divider ? `border-bottom:1px solid ${ts.divider_color}` : ""}">${esc(c.title)}</div>` : "";
+    const shp = shapeOf(cid), kx = !!SHP[shp].kpi;
+    const ts = d.card_title_style || {}, dv = ts.divider && !kx;
+    const title = c.title ? `<div class="ct${dv ? " dv" : ""}" style="color:${kx ? ik.muted : ik.ink};${dv ? `border-bottom:1px solid ${ts.divider_color}` : ""}">${esc(kx ? c.title.replace(/（.*?）/, "") : c.title)}</div>` : "";
     let body;
     if (c.type === "kpi") body = `<div class="cb">${kpiHtml(cid, d, ik, pal)}</div>`;
     else if (c.type === "summary" || c.type === "text") body = `<div class="cb">${summaryHtml(c.config.text_markdown, ik, pal)}</div>`;
     else if (c.type === "table") body = `<div class="cb" style="overflow:auto">${tableHtml(cid, d, ik)}</div>`;
     else body = `<div class="ch" data-chart="${cid}"></div>`;
-    cards += `<div class="cdx" style="${pos}${cardStyle(d)}">${title}${body}</div>`;
+    cards += shp === "theme" ? `<div class="cdx" data-cid="${cid}" style="${pos}${cardStyle(d)}">${title}${body}</div>`
+      : shapedCard(d, shp, cid, W, H, pos, title + body);
   }
-  return `<div class="pg" style="background:${bgCss(pbg)}">${wb}
+  const hc = 14 + 44 + maxY * ROW + 24;
+  return {hc, html: `<div class="pg" style="background:${bgCss(pbg)};width:${PW}px;height:__H__px;transform:scale(__S__)">${wb}
     <div class="cv"><div class="bt" style="color:${tcol};${(pbg || {}).mode === "image" ? "text-shadow:0 1px 3px rgba(0,0,0,.6)" : ""}">${esc(M.board.title)}</div>
-    <div class="cards" style="height:${maxY * ROW}px">${cards}</div></div></div>`;
+    <div class="cards${pickMode() ? " pick" : ""}" style="height:${maxY * ROW}px">${cards}</div></div></div>`};
 }
+/* 舞台按真实页面宽度 1180 画，再整体缩放放进预览框（卡片位置是像素，形状路径按像素算） */
 function drawStage(d, layKey, chartTheme) {
   charts.forEach(c => c.dispose()); charts = [];
-  $("#stage").innerHTML = stageHtml(d, layKey, chartTheme);
+  const box = $("#stage"), sc = Math.min(1, (box.clientWidth - 2) / PW);
+  const {hc, html} = stageHtml(d, layKey, chartTheme);
+  const H = Math.max(hc, box.clientHeight > 40 ? (box.clientHeight - 2) / sc : 0);
+  box.style.height = innerWidth <= 1000 ? Math.ceil(hc * sc + 2) + "px" : "";
+  box.innerHTML = `<div class="scw" style="width:${PW * sc}px;height:${H * sc}px">${html.replace("__H__", H).replace("__S__", sc)}</div>`;
   document.querySelectorAll("[data-chart]").forEach(el => {
     const opt = (M.charts[chartTheme] || M.charts.biz)[el.dataset.chart];
     if (!opt) return;
@@ -387,7 +467,71 @@ function drawStage(d, layKey, chartTheme) {
     charts.push(ch);
   });
 }
-addEventListener("resize", () => charts.forEach(c => c.resize()));
+let rsz; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(render, 150); });
+
+/* ── 版式：卡片框形状（拟新增字段 display.card_shape、cards[].config.style.shape） ── */
+const PW = 1180, CW = PW - 300 - 32;
+const rr = (w, h, r) => { r = Math.max(0, Math.min(r, w / 2, h / 2));
+  return r ? `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z` : `M0 0H${w}V${h}H0Z`; };
+const poly = pts => "M" + pts.map(p => p.map(v => +v.toFixed(1)).join(" ")).join("L") + "Z";
+const full = (w, h, l = 0, t = 0, r = 0, b = 0) => ({l, t, w: w - l - r, h: h - t - b});
+function starGeo(w, h) {
+  const R = Math.min(w / 1.902, h / 1.809) * .98, ri = R * .5, cx = w / 2, cy = (h - 1.809 * R) / 2 + R;
+  const pts = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i, r = i % 2 ? ri : R; pts.push([cx + r * Math.sin(a), cy - r * Math.cos(a)]); }
+  return {d: poly(pts), box: {l: cx - .6 * R, t: cy - .42 * R, w: 1.2 * R, h: .78 * R}};
+}
+const SHAPES = [
+  {id: "theme", name: "跟随主题", desc: "不单独设形状，用主题自己的圆角（商务蓝 3px、看板娘 14px、晨雾 22px）。"},
+  {id: "square", name: "方框", desc: "直角，信息最密、最规整，适合表格多的看板。", geo: (w, h) => ({d: rr(w, h, 0), box: full(w, h)})},
+  {id: "rounded", name: "圆角", desc: "统一 16px 圆角，柔和但不占地方。", geo: (w, h) => ({d: rr(w, h, 16), box: full(w, h)})},
+  {id: "soft", name: "大圆角", desc: "圆角随卡片放大，指标卡接近胶囊，图表卡是 36px 大圆角。", geo: (w, h) => { const r = Math.min(h / 2, 36); return {d: rr(w, h, r), box: full(w, h, r * .3, 0, r * .3)}; }},
+  {id: "chamfer", name: "切角", desc: "四个角斜切，科技、游戏风格常用。", geo: (w, h) => { const c = 14; return {d: poly([[c, 0], [w - c, 0], [w, c], [w, h - c], [w - c, h], [c, h], [0, h - c], [0, c]]), box: full(w, h)}; }},
+  {id: "bevel", name: "斜切", desc: "左上、右下两个角大斜切，像机甲面板。", geo: (w, h) => { const c = Math.min(26, h * .25); return {d: poly([[c, 0], [w, 0], [w, h - c], [w - c, h], [0, h], [0, c]]), box: full(w, h, 6, 0, 6)}; }},
+  {id: "ticket", name: "票券", desc: "两侧中间各一个半圆缺口，像优惠券、门票。", geo: (w, h) => { const r = 10, n = 9, m = h / 2;
+    return {d: `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${m - n}A${n} ${n} 0 0 0 ${w} ${m + n}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${m + n}A${n} ${n} 0 0 0 0 ${m - n}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, box: full(w, h, 8, 0, 8)}; }},
+  {id: "bubble", name: "对话气泡", desc: "左下角带一个小尾巴，像在说话，适合概况文字。", geo: (w, h) => { const t = 12, r = 14, hb = h - t;
+    return {d: `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${hb - r}A${r} ${r} 0 0 1 ${w - r} ${hb}H46L22 ${h}L28 ${hb}H${r}A${r} ${r} 0 0 1 0 ${hb - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`, box: full(w, h, 0, 0, 0, t)}; }},
+  {id: "circle", name: "圆形", kpi: 11, desc: "正圆，数字居中，像徽章。只用在指标卡，指标卡会加高。", geo: (w, h) => { const s = Math.min(w, h), cx = w / 2, cy = h / 2, r = s / 2, b = s * .78;
+    return {d: `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`, box: {l: cx - b / 2, t: cy - b / 2, w: b, h: b}}; }},
+  {id: "hexagon", name: "六边形", kpi: 1, desc: "左右尖的横六边形，蜂巢感。只用在指标卡。", geo: (w, h) => { const c = Math.min(h * .29, w * .2);
+    return {d: poly([[c, 0], [w - c, 0], [w, h / 2], [w - c, h], [c, h], [0, h / 2]]), box: full(w, h, c * .55, 0, c * .55)}; }},
+  {id: "star", name: "五角星", kpi: 11, desc: "五角星，数字放在星心，适合冠军、达标这类指标。只用在指标卡，指标卡会加高。", geo: starGeo},
+];
+const SHP = Object.fromEntries(SHAPES.map(s => [s.id, s]));
+const boardShape = () => st.tab === "shape" && st.scope === "board" ? st.ssel : st.shape;
+const pickMode = () => st.tab === "shape" && st.scope === "card";
+function shapeOf(cid) {
+  const s = st.cardShapes[cid] || boardShape();
+  return SHP[s] && (!SHP[s].kpi || C[cid].type === "kpi") ? s : "theme";
+}
+function fitLayout(lay) {   // 圆形、五角星要指标卡够高：同一排加高，下面的卡整体下移
+  const L = clone(lay);
+  const rows = [...new Set(Object.entries(L).filter(([cid]) => C[cid]?.type === "kpi").map(([, l]) => l.y))].sort((a, b) => a - b);
+  for (const y of rows) {
+    const inRow = Object.entries(L).filter(([cid, l]) => C[cid]?.type === "kpi" && l.y === y);
+    const h0 = Math.max(...inRow.map(([, l]) => l.h));
+    const need = Math.max(...inRow.map(([cid]) => SHP[shapeOf(cid)].kpi || 0));
+    if (need <= h0) continue;
+    const dlt = need - h0;
+    Object.entries(L).forEach(([cid, l]) => { if (l.y >= y + h0) l.y += dlt; });
+    inRow.forEach(([, l]) => l.h += dlt);
+  }
+  return L;
+}
+const SD = {soft: [2, 6, .10], raised: [8, 12, .24], float: [16, 18, .2]};
+function shapedCard(d, shp, cid, W, H, pos, inner) {
+  // 异形卡不做毛玻璃（clip-path 裁不干净 backdrop-filter），按文档的降级规则把不透明度提高 0.15
+  const g = SHP[shp].geo(W, H), b = g.box, c = d.card_background_config || {}, blur = 0;
+  const op = (c.opacity ?? 1) < 1 && d.card_backdrop_blur ? Math.min(1, c.opacity + .15) : (c.opacity ?? 1);
+  const fill = c.mode === "color" ? rgba(c.color, op) : "transparent";
+  const bw = d.show_card_border ? (d.card_border_width || 1) : 0, sd = SD[d.card_shadow];
+  let h = `<div class="cdx shp${SHP[shp].kpi ? " kx" : ""}" data-cid="${cid}" style="${pos}">`;
+  if (sd) h += `<svg class="sl" style="transform:translateY(${sd[0]}px);filter:blur(${sd[1] / 2}px)"><path d="${g.d}" fill="rgba(18,28,48,${sd[2]})"/></svg>`;
+  h += `<div class="sl" style="clip-path:path('${g.d}');background:${fill};${blur ? `backdrop-filter:blur(${blur}px) saturate(1.4);-webkit-backdrop-filter:blur(${blur}px) saturate(1.4);` : ""}"></div>`;
+  if (bw) h += `<svg class="sl"><path d="${g.d}" fill="none" stroke="${d.card_border_color || "#dfe3ea"}" stroke-width="${bw}" stroke-linejoin="round"/></svg>`;
+  else if (fill === "transparent" || (c.opacity ?? 1) < .5) h += `<svg class="sl"><path d="${g.d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/></svg>`;
+  return h + `<div class="sin" style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px;${d.card_text_shadow ? "text-shadow:0 1px 2px rgba(0,0,0,.45);" : ""}">${inner}</div></div>`;
+}
 
 /* ── 缩略预览 ── */
 function miniHtml(d, pal) {
@@ -433,6 +577,7 @@ function seg(key, opts) {
 function renderSide() {
   const side = $("#side");
   if (st.tab === "layout") return renderLayoutSide();
+  if (st.tab === "shape") return renderShapeSide();
   if (st.edit) return renderEditor();
   const cards = themeList().map(i => {
     const d = compose(Object.fromEntries(PARTS.map(p => [p, i.id])));
@@ -562,7 +707,7 @@ function renderEditBar() {
 }
 function saveDialog(kind, payload, onOk, preset) {
   const p = preset || {name: "", visibility: "private"};
-  $("#dlgBody").innerHTML = `<h3>${preset ? "改名 / 可见范围" : kind === "theme" ? "保存为我的主题" : "保存为我的版式"}</h3>
+  $("#dlgBody").innerHTML = `<h3>${preset ? "改名 / 可见范围" : kind === "theme" ? "保存为我的主题" : "保存为我的排版"}</h3>
     <input type="text" id="dName" maxlength="30" placeholder="起个名字（30 字以内）" value="${esc(p.name)}">
     <div class="rd"><label><input type="radio" name="vis" value="private" ${p.visibility === "private" ? "checked" : ""}> 仅自己可见</label>
       <label><input type="radio" name="vis" value="project" ${p.visibility === "project" ? "checked" : ""}> 项目内共享</label></div>
@@ -585,7 +730,7 @@ function saveDialog(kind, payload, onOk, preset) {
 }
 const newId = () => "tpl_" + Math.random().toString(36).slice(2, 10);
 
-/* ── 版式页 ── */
+/* ── 排版页 ── */
 function ruleOf(id) { const t = tpl(id); return t ? t.spec : LY[id] || LY.standard; }
 const keyOf = (r, anime) => `${r.kpi}-${r.chart}-${Number(r.short).toFixed(1)}-${anime ? 1 : 0}`;
 const animeD = d => { const b = pageBg(d) || {}; return b.mode === "image" && String(b.image?.url).endsWith("anime.jpg"); };
@@ -605,8 +750,8 @@ function renderLayoutSide() {
       <div class="nm">${esc(i.name)} ${st.layout === i.id ? `<span class="tag use">在用</span>` : ""} ${i.src !== "builtin" ? `<span class="tag mine">我的</span>` : ""}</div>
       <p class="ds">${esc(i.desc)}</p></div>`).join("")}
       <div class="tc lc${st.lsel === "_custom" ? " sel" : ""}" data-lpick="_custom"><div class="lt">${layThumb(keyOf(c, anime))}</div>
-      <div class="nm">自定义</div><p class="ds">三个参数自己调，存成我的版式</p></div></div>
-    <div class="lay-ed"><h3>自定义版式</h3>
+      <div class="nm">自定义</div><p class="ds">三个参数自己调，存成我的排版</p></div></div>
+    <div class="lay-ed"><h3>自定义排版</h3>
       <div class="fd"><label>一排指标卡至多</label><div class="ctl"><input type="range" data-lay="kpi" min="1" max="6" value="${c.kpi}"><span class="v">${c.kpi} 张</span></div><code>spec.kpi 1–6</code></div>
       <div class="fd"><label>一排图至多</label><div class="ctl"><input type="range" data-lay="chart" min="1" max="3" value="${c.chart}"><span class="v">${c.chart} 张</span></div><code>spec.chart 1–3</code></div>
       <div class="fd"><label>图高比例</label><div class="ctl"><input type="range" data-lay="short" min="0.5" max="1" step="0.1" value="${c.short}"><span class="v">${Number(c.short).toFixed(1)}</span></div><code>spec.short 0.5–1</code></div>
@@ -614,27 +759,78 @@ function renderLayoutSide() {
 }
 function renderLayoutBar() {
   const id = st.lsel, isC = id === "_custom", r = isC ? st.custom : ruleOf(id), t = tpl(id);
-  const name = isC ? "自定义版式" : (t ? t.name : LY[id].name);
+  const name = isC ? "自定义排版" : (t ? t.name : LY[id].name);
   $("#bar").innerHTML = `<div class="row"><h2>${esc(name)}</h2>${st.layout === id ? `<span class="tag use">在用</span>` : ""}
       <span class="sub" style="flex:1;min-width:200px">指标卡一排至多 ${r.kpi} 张 · 图 ${r.chart} 张一排 · 图高 ${Number(r.short).toFixed(1)}。卡片位置由平台重排后写进 cards[].layout，页面不用自己排。</span></div>
     <div class="row"><span class="sub">右侧按当前主题（${esc(nameOf(st.skin.card))}）预览。</span><span class="sp"></span>
       ${t && t.mine ? `<button class="btn dan" data-act="ldel">删除</button>` : ""}
-      ${isC ? `<button class="btn" data-act="lsave">保存为我的版式</button>` : ""}
-      <button class="btn pri" data-act="lapply" ${isC || st.layout === id ? "disabled" : ""} title="${isC ? "先保存，套用时用存下的 id" : ""}">套用版式</button></div>`;
-  $("#reqSum").textContent = isC ? "保存会发出的请求" : "点「套用版式」会发出的请求";
+      ${isC ? `<button class="btn" data-act="lsave">保存为我的排版</button>` : ""}
+      <button class="btn pri" data-act="lapply" ${isC || st.layout === id ? "disabled" : ""} title="${isC ? "先保存，套用时用存下的 id" : ""}">套用排版</button></div>`;
+  $("#reqSum").textContent = isC ? "保存会发出的请求" : "点「套用排版」会发出的请求";
   $("#req").textContent = isC ? `POST /chatbi/templates\n${JSON.stringify({user_id: "…", project_id: "…", kind: "layout", name: "…", visibility: "private", spec: {kpi: r.kpi, chart: r.chart, short: Number(r.short)}}, null, 2)}`
     : reqText({action: "apply_layout", value: id});
+}
+
+/* ── 版式页：卡片框形状 ── */
+function shapeThumb(id, d, pal) {
+  const s = SHP[id], ik = inks(d), fill = hex(surface(d)), bc = d.show_card_border ? (d.card_border_color || "#dfe3ea") : rgba("#ffffff", .4);
+  const tr = Math.min(d.card_border_radius ?? 12, 14);
+  const geo = (sid, w, h) => sid === "theme" ? {d: rr(w, h, tr)} : SHP[sid].geo(w, h);
+  const k = geo(id, 88, 82), ch = geo(s.kpi ? "theme" : id, 98, 82);
+  const txt = id === "star" ? [44, 47, 13] : id === "circle" ? [44, 46, 15] : [44, 48, 17];
+  const line = `<polyline points="12,62 28,50 44,55 60,34 76,40 90,24" fill="none" stroke="${pal[0]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<div class="lt" style="background:${bgCss(pageBg(d))}"><svg viewBox="0 0 204 96" preserveAspectRatio="xMidYMid meet">
+    <g transform="translate(4,7)"><path d="${k.d}" fill="${fill}" stroke="${bc}" stroke-width="1.2" stroke-linejoin="round"/>
+      <text x="${txt[0]}" y="${txt[1]}" text-anchor="middle" font-size="${txt[2]}" font-weight="700" fill="${ik.ink}" font-family="Arial">147.6</text>
+      <text x="44" y="${txt[1] + 13}" text-anchor="middle" font-size="9" fill="${pal[1]}" font-family="Arial">▲7.9%</text></g>
+    <g transform="translate(102,7)"><path d="${ch.d}" fill="${fill}" stroke="${bc}" stroke-width="1.2" stroke-linejoin="round"/>${line}</g></svg></div>`;
+}
+function renderShapeSide() {
+  const d = compose(st.skin), pal = TH[baseOf(st.skin.card)].palette;
+  const inUse = id => st.shape === id || Object.values(st.cardShapes).includes(id);
+  $("#side").innerHTML = `<div class="filters">${seg("scope", [["board", "整板换"], ["card", "单张卡换"]])}</div>
+    <div class="grid">${SHAPES.map(s => `<div class="tc sc${st.ssel === s.id ? " sel" : ""}" data-spick="${s.id}">
+      ${shapeThumb(s.id, d, pal)}
+      <div class="nm"><b>${esc(s.name)}</b> ${inUse(s.id) ? `<span class="tag use">在用</span>` : ""} ${s.kpi ? `<span class="fit">仅指标卡</span>` : ""}</div>
+      </div>`).join("")}</div>
+    <div class="prop"><b>需要新增的字段（后端、页面都还没做）</b><br>
+      整板：<code>display.card_shape</code>，取左边这些形状名，缺省跟随主题。<br>
+      单张卡：<code>cards[].config.style.shape</code>，优先于整板。<br>
+      圆形、六边形、五角星只认指标卡；设在别的卡上按跟随主题画。形状只管轮廓，底色、描边、毛玻璃、投影仍取主题的卡片框字段，所以每套主题都能配任意形状。</div>`;
+}
+function shapeReq() {
+  if (st.scope === "card") {
+    const ks = Object.keys(C), ps = Object.entries(st.cardShapes).map(([cid, v]) => ({op: "replace", path: `/cards/${ks.indexOf(cid)}/config/style/shape`, value: v}));
+    return `拟新增 · 单张卡改形状，平台按补丁下发 chatbi.board：\n${ps.length ? JSON.stringify(ps, null, 2) : "（在右侧点一张卡）"}\n// 对话里说「把付费率那张改成五角星」也是这条补丁`;
+  }
+  return `拟新增 · 整板换形状：\nPOST /chatbi/stream\n${JSON.stringify({query: "", ui_action: {action: "apply_shape", value: st.ssel}}, null, 2)}\n// 平台写 display.card_shape="${st.ssel}"，按普通补丁下发 chatbi.board，版本号加一`;
+}
+function renderShapeBar() {
+  const s = SHP[st.ssel], n = Object.keys(st.cardShapes).length;
+  const act = st.scope === "board"
+    ? `<span class="sub">右侧按当前主题（${esc(nameOf(st.skin.card))}）预览整板换成这个形状。</span><span class="sp"></span>
+       <button class="btn pri" data-act="sapply" ${st.shape === st.ssel ? "disabled" : ""}>整板套用</button>`
+    : `<span class="sub">在右侧点哪张卡，哪张换成「${esc(s.name)}」${s.kpi ? "（只能点指标卡）" : ""}。已单独设了 ${n} 张。</span><span class="sp"></span>
+       <button class="btn" data-act="sclear" ${n ? "" : "disabled"}>清除单卡设置</button>`;
+  $("#bar").innerHTML = `<div class="row"><h2>${esc(s.name)}</h2><span class="fit${s.kpi ? "" : " all"}">${s.kpi ? "仅指标卡" : "所有卡片"}</span>
+      <span class="sub" style="flex:1;min-width:200px">${esc(s.desc)}</span></div><div class="row">${act}</div>`;
+  $("#reqSum").textContent = "会发出的请求（拟新增）";
+  $("#req").textContent = shapeReq();
 }
 
 /* ── 总渲染 ── */
 function renderCur() {
   $("#cur").innerHTML = PARTS.map(p => `<span>${PN[p]} <b>${esc(nameOf(st.skin[p]))}</b></span>`).join("") +
-    `<span>版式 <b>${esc(tpl(st.layout)?.name || LY[st.layout]?.name)}</b></span>`;
+    `<span>版式 <b>${esc(SHP[st.shape].name)}${Object.keys(st.cardShapes).length ? ` +${Object.keys(st.cardShapes).length} 张单设` : ""}</b></span>` +
+    `<span>排版 <b>${esc(tpl(st.layout)?.name || LY[st.layout]?.name)}</b></span>`;
 }
 function render() {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === st.tab));
   renderCur(); renderSide();
-  if (st.tab === "layout") {
+  if (st.tab === "shape") {
+    renderShapeBar();
+    drawStage(compose(st.skin), keyOf(ruleOf(st.layout), isAnime(st.skin)), baseOf(st.skin.card));
+  } else if (st.tab === "layout") {
     renderLayoutBar();
     const r = st.lsel === "_custom" ? st.custom : ruleOf(st.lsel);
     drawStage(compose(st.skin), keyOf(r, isAnime(st.skin)), baseOf(st.skin.card));
@@ -654,18 +850,29 @@ function quick() {   // 编辑时只重画预览和请求，不重建表单（�
 
 /* ── 交互 ── */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-tab],[data-seg],[data-pick],[data-new],[data-act],[data-etab],[data-lpick],[data-img]");
+  const t = e.target.closest("[data-tab],[data-seg],[data-pick],[data-new],[data-act],[data-etab],[data-lpick],[data-img],[data-spick],[data-cid]");
   if (!t) return;
   const ds = t.dataset;
   if (ds.tab) { st.tab = ds.tab; st.edit = null; return render(); }
-  if (ds.seg) { st[ds.seg] = ds.v; return renderSide(); }
+  if (ds.seg) { st[ds.seg] = ds.v; return ds.seg === "scope" ? render() : renderSide(); }
   if (ds.pick) { if (ds.pick !== st.sel) PARTS.forEach(p => st.pick[p] = true); st.sel = ds.pick; return render(); }
   if (ds.new) return startEdit(Object.fromEntries(PARTS.map(p => [p, st.sel])), nameOf(st.sel));
   if (ds.etab) { st.etab = ds.etab; return renderEditor(); }
   if (ds.lpick) { st.lsel = ds.lpick; return render(); }
+  if (ds.spick) { st.ssel = ds.spick; return render(); }
+  if (ds.cid) {
+    if (!pickMode()) return;
+    const s = SHP[st.ssel];
+    if (s.kpi && C[ds.cid].type !== "kpi") return toast(`${s.name}只用在指标卡，这张是${C[ds.cid].title || "文字卡"}`);
+    if (st.ssel === st.shape) delete st.cardShapes[ds.cid]; else st.cardShapes[ds.cid] = st.ssel;
+    toast(`「${C[ds.cid].title || "概况"}」换成${s.name}`); return render();
+  }
   if (ds.img) { st.edit.d.page_background.image.url = IMG + ds.img + ".jpg"; renderEditor(); return quick(); }
   const a = ds.act;
   if (a === "apply") return applyLook();
+  if (a === "sapply") { st.shape = st.ssel; st.last = {said: `【套用版式】${SHP[st.ssel].name}`, reply: `卡片框换成${SHP[st.ssel].name}${SHP[st.ssel].kpi ? "（只换指标卡，其余跟随主题）" : ""}。`};
+    toast(`已套用版式：${SHP[st.ssel].name}`); render(); $("#req").textContent = "已发出：\n" + shapeReq(); return; }
+  if (a === "sclear") { st.cardShapes = {}; toast("已清除单卡形状"); return render(); }
   if (a === "custom") return startEdit(previewSkin(), nameOf(st.sel));
   if (a === "quit") { st.edit = null; return render(); }
   if (a === "saveEdit") return saveDialog("theme", {spec: editSpec()}, (name, vis) => {
@@ -681,8 +888,8 @@ document.addEventListener("click", e => {
   }
   if (a === "lapply") {
     st.layout = st.lsel; const n = tpl(st.lsel)?.name || LY[st.lsel].name;
-    st.last = {said: `【套用版式】${n}`, reply: `版式换成${n}，卡片按新版式重排了。`};
-    toast(`已套用版式：${n}`); $("#req").textContent = "已发出：\n" + reqText({action: "apply_layout", value: st.lsel}); return render();
+    st.last = {said: `【套用排版】${n}`, reply: `排版换成${n}，卡片按新排版重排了。`};
+    toast(`已套用排版：${n}`); $("#req").textContent = "已发出：\n" + reqText({action: "apply_layout", value: st.lsel}); return render();
   }
   if (a === "lsave") return saveDialog("layout", {spec: {...st.custom, short: Number(st.custom.short)}}, (name, vis) => {
     const id = newId(); saved.push({id, kind: "layout", name, visibility: vis, owner: "我", mine: true, spec: {...st.custom, short: Number(st.custom.short)}, updated_at: "2026-12-10"});
@@ -727,7 +934,12 @@ $("#saveCur").onclick = () => {
   const h = new URLSearchParams(location.hash.slice(1));
   if (TH[h.get("sel")]) st.sel = h.get("sel");
   if (h.get("pick")) { const on = h.get("pick").split(","); PARTS.forEach(p => st.pick[p] = on.includes(p)); }
-  if (h.get("tab") === "layout") st.tab = "layout";
+  if (["layout", "shape"].includes(h.get("tab"))) st.tab = h.get("tab");
+  if (SHP[h.get("ssel")]) st.ssel = h.get("ssel");
+  if (TH[h.get("skin")]) PARTS.forEach(p => st.skin[p] = h.get("skin"));
+  if (h.get("scope") === "card") st.scope = "card";
+  if (SHP[h.get("shape")]) st.shape = h.get("shape");
+  if (h.get("cs")) h.get("cs").split(",").forEach(x => { const [c, v] = x.split(":"); if (C[c] && SHP[v]) st.cardShapes[c] = v; });
   if (LY[h.get("lsel")] || h.get("lsel") === "_custom") st.lsel = h.get("lsel");
   if (h.get("edit")) { render(); startEdit(Object.fromEntries(PARTS.map(p => [p, st.sel])), nameOf(st.sel)); if (h.get("etab")) { st.etab = h.get("etab"); render(); } return; }
   render();
