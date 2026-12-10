@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主题与版式市场</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="data.js"></script>
+<style>
+:root{--ink:#1b2440;--ink2:#4a5470;--muted:#8a93a8;--line:#e3e7ee;--bg:#f4f6f9;--panel:#fff;--accent:#1D3A7A;--accent2:#e8eef9;--ok:#0a7d4f;
+  --font:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:650}
+.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top .ttl{flex:1;min-width:220px}
+.cur{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.cur span{padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--ink2)}
+.cur b{font-weight:600;color:var(--ink)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#c5ccd8}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#163068}
+.btn.dan{color:#b3261e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 14px;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.wrap{display:grid;grid-template-columns:392px minmax(0,1fr);gap:20px;padding:20px 24px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#e9edf3;border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:6px;font-size:12px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s;min-width:0}
+.tc:hover{border-color:#c5ccd8}
+.tc.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2)}
+.tc .nm{display:flex;align-items:center;gap:6px;margin:8px 2px 2px;font-weight:600;font-size:13px}
+.tc .ds{margin:0 2px;color:var(--muted);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.tc .sw{display:flex;gap:3px;margin:6px 2px 2px}
+.tc .sw i{width:12px;height:12px;border-radius:3px;display:block}
+.tag{font-size:11px;padding:0 6px;border-radius:4px;background:var(--bg);color:var(--ink2);font-weight:500;line-height:18px}
+.tag.use{background:#e3f4ec;color:var(--ok)}
+.tag.part{background:#fff3dc;color:#8a5a00}
+.tag.mine{background:var(--accent2);color:var(--accent)}
+.tc.new{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);border-style:dashed;min-height:170px;font-size:13px}
+.tc.new b{font-size:26px;font-weight:300;color:var(--accent)}
+/* 缩略预览 */
+.mini{position:relative;height:118px;border-radius:8px;overflow:hidden;display:flex;gap:5px;padding:6px}
+.mini .wb{width:34%;display:flex;flex-direction:column;gap:4px;padding:5px;overflow:hidden}
+.mini .wb i{display:block;height:6px;border-radius:3px}
+.mini .cp{margin-top:auto;height:13px;display:flex;align-items:center;justify-content:flex-end;padding:0 2px}
+.mini .cp i{width:9px;height:9px;border-radius:50%}
+.mini .bd{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:34px 1fr;gap:5px;min-width:0}
+.mini .cd{overflow:hidden;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between}
+.mini .cd.wide{grid-column:span 2}
+.mini .cd b{display:block;height:4px;width:60%;border-radius:2px;opacity:.55}
+.mini .cd em{display:block;height:8px;width:72%;border-radius:2px;font-style:normal}
+.mini svg{width:100%;flex:1;min-height:0}
+/* 右侧 */
+.right{min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.bar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.bar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar h2{font-size:15px;margin:0;font-weight:650}
+.bar .sub{color:var(--muted);font-size:12px}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;user-select:none;background:#fff}
+.chk input{margin:0;accent-color:var(--accent)}
+.chk.on{border-color:var(--accent);background:var(--accent2)}
+.chk small{color:var(--muted);font-size:11px}
+.sp{flex:1}
+.note{font-size:12px;color:#8a5a00;background:#fff8e8;border-radius:6px;padding:6px 10px}
+.stage{height:max(560px,calc(100vh - 250px));border-radius:12px;overflow:auto;border:1px solid var(--line);position:relative}
+.req{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.req summary{cursor:pointer;font-size:13px;color:var(--ink2)}
+.req pre{margin:8px 0 0;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--ink2);background:var(--bg);padding:10px;border-radius:8px}
+/* 舞台：整页 */
+.pg{display:flex;min-width:900px;height:100%;min-height:100%}
+.pg .wbx{width:300px;flex:none;padding:12px 0 12px 12px;display:flex}
+.wbp{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.wbp .hd{padding:12px 14px;font-weight:600;font-size:13px}
+.msgs{flex:1;overflow:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:0}
+.mu{align-self:flex-end;max-width:85%;padding:7px 11px;border-radius:12px 12px 2px 12px}
+.mb{max-width:94%}
+.mb.quote{padding:2px 0 2px 10px}
+.mb.bubble{padding:8px 11px;border-radius:12px 12px 12px 2px}
+.ic{padding:10px 12px;font-size:12.5px}
+.ic ol{margin:4px 0 8px;padding-left:18px}
+.ic .act{display:inline-block;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600}
+.cpz{padding:8px 12px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid transparent}
+.inp{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;font-size:13px}
+.inp span{flex:1}
+.inp i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.cv{flex:1;min-width:0;overflow:auto;padding:14px 16px 24px}
+.cv .bt{font-size:18px;font-weight:650;margin:2px 2px 12px}
+.cards{position:relative}
+.cdx{position:absolute;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+.cdx .ct{font-size:13px;font-weight:600;padding:10px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdx .ct.dv{padding-bottom:8px;margin:0 14px;padding-left:0;padding-right:0}
+.cdx .cb{flex:1;min-height:0;padding:6px 14px 10px;overflow:hidden}
+.cdx .ch{flex:1;min-height:0}
+.kv{font-size:clamp(17px,15cqw,26px);white-space:nowrap;font-weight:700;letter-spacing:-.5px;margin-top:4px}
+.kv small{font-size:13px;font-weight:500;margin-left:3px}
+.kc{font-size:12px;margin-top:4px;line-height:1.4}
+@container (max-width:150px){.kc .lb{display:none}}
+.sm{font-size:13px;line-height:1.7}
+.sm .h{font-weight:650;margin-bottom:2px}
+.sm ul{margin:0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:12px}
+.tb th,.tb td{padding:6px 8px;text-align:right;border-bottom:1px solid}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb th{font-weight:600}
+.msc{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.msc img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+/* 编辑器 */
+.ed{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ed .et{display:flex;border-bottom:1px solid var(--line);background:#fafbfc}
+.ed .et button{flex:1;border:0;background:none;padding:9px 4px;font-size:13px;color:var(--ink2);border-bottom:2px solid transparent}
+.ed .et button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;background:#fff}
+.ed .ef{padding:6px 14px 14px;max-height:calc(100vh - 260px);overflow:auto}
+.fd{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed #eef0f4}
+.fd label{font-size:12.5px;color:var(--ink2)}
+.fd code{grid-column:2;font:11px var(--mono);color:var(--muted)}
+.fd .ctl{display:flex;align-items:center;gap:8px;min-width:0}
+.fd input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.fd input[type=color]{width:34px;height:24px;border:1px solid var(--line);border-radius:6px;padding:1px;background:#fff}
+.fd input[type=text],.fd select{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:12px var(--font)}
+.fd .v{font:12px var(--mono);color:var(--ink2);min-width:34px;text-align:right}
+.gp{font-size:12px;font-weight:600;color:var(--ink);margin:12px 0 2px}
+/* 版式 */
+.lc .lt{height:118px;border-radius:8px;background:#eef1f5;padding:6px;overflow:hidden}
+.lc svg{width:100%;height:100%}
+.lay-ed{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lay-ed h3{font-size:13px;margin:0 0 4px}
+dialog{border:0;border-radius:14px;padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(16,24,40,.35)}
+.dl{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.dl h3{margin:0;font-size:16px}
+.dl input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--font);width:100%}
+.dl .rd{display:flex;gap:16px;font-size:13px}
+.dl pre{margin:0;font:11.5px/1.5 var(--mono);background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;color:var(--ink2)}
+.dl .row{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1b2440;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:16px}
+  .right{position:static}
+  .top,.tabs{padding-left:16px;padding-right:16px}
+  .stage{height:600px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="ttl">
+    <h1>主题与版式市场</h1>
+    <p>原型 · 主题字段、图表配色和版式排法都由后端代码生成（looks.py、组件库、board.tidy），示例看板的数据是编造的</p>
+  </div>
+  <div class="cur" id="cur"></div>
+  <button class="btn" id="saveCur">把当前外观存为主题</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="theme" class="on">主题</button>
+  <button data-tab="layout">版式</button>
+</nav>
+<main class="wrap">
+  <aside class="side" id="side"></aside>
+  <section class="right">
+    <div class="bar" id="bar"></div>
+    <div class="stage" id="stage"></div>
+    <details class="req" id="reqBox"><summary id="reqSum">点「套用」会发出的请求</summary><pre id="req"></pre></details>
+  </section>
+</main>
+<dialog id="dlg"><div class="dl" id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const M = window.MARKET;
+const PARTS = ["card", "workbench", "composer", "background"];
+const PN = M.parts;
+const TH = Object.fromEntries(M.themes.map(t => [t.id, t]));
+const LY = Object.fromEntries(M.layouts.map(l => [l.id, l]));
+const ROW = 16, COLS = 24;
+const IMG = "https://jiyunfei150-del.github.io/chat2bi-prototype/img/";
+
+/* ── 工具 ── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+function rgb(h) {
+  h = String(h || "#000").trim();
+  if (h[0] !== "#") return [0, 0, 0];
+  h = h.slice(1);
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0);
+}
+const rgba = (h, a = 1) => { const [r, g, b] = rgb(h); return a >= 1 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`; };
+const hex = a => "#" + a.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+const hex6 = h => hex(rgb(h));
+function lum(c) { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t);
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2600); }
+
+/* ── 模板：内置主题 + 存的主题（原型里存在本机浏览器，真实页面走 /chatbi/templates） ── */
+const SEED = [{id: "tpl_demo_shared", kind: "theme", name: "声呐娘", visibility: "project", owner: "同事", mine: false,
+  spec: {base: "sonar", background: clone(TH.anime.parts.background.page_background)}, updated_at: "2026-12-10"}];
+let saved = load("bq_market_saved", null) || clone(SEED);
+const persist = () => save("bq_market_saved", saved);
+const tpl = id => saved.find(t => t.id === id);
+const baseOf = id => { const t = tpl(id); return t ? (t.kind === "theme" ? t.spec.base : null) : (TH[id] ? id : "biz"); };
+const nameOf = id => tpl(id)?.name || TH[id]?.name || id;
+
+/* 某一部分用 id 那套时的字段（与 looks._part 同一规则：存的主题以 base 为底，写了的部分覆盖） */
+function partOf(id, part) {
+  const t = tpl(id), b = TH[baseOf(id)] || TH.biz, own = t && t.spec[part];
+  if (part === "card") return {...clone(b.parts.card), ...(own ? clone(own) : {})};
+  if (part === "background") {
+    if (own) { const canvas = own.mode === "gradient" ? {mode: "color", color: own.gradient.base} : own; return {background_config: clone(canvas), page_background: clone(own)}; }
+    return clone(b.parts.background);
+  }
+  return {[part]: {...clone(b.parts[part][part]), ...(own ? clone(own) : {})}};
+}
+function compose(skin) { const d = {}; PARTS.forEach(p => Object.assign(d, partOf(skin[p], p))); return d; }
+
+/* ── 状态 ── */
+let st = {
+  tab: "theme", sel: "sonar", tone: "all", src: "all",
+  pick: {card: true, workbench: true, composer: true, background: true},
+  skin: {card: "biz", workbench: "biz", composer: "biz", background: "biz"},   // 当前看板 display.skin
+  layout: "standard", lsel: "standard", custom: {kpi: 4, chart: 2, short: 0.8},
+  edit: null, etab: "card", last: null,
+  said: "做一块示例游戏付费日报，看 11-20 到 12-03", reply: "按这个方案出了 10 张卡。"
+};
+
+/* ── 渲染规则（与《外观与主题》一致） ── */
+function bgCss(bg) {
+  if (!bg || bg.mode === "none" || bg.mode === "default") return "#f3f5f9";
+  if (bg.mode === "color") return rgba(bg.color, bg.opacity ?? 1);
+  if (bg.mode === "image") {
+    const o = bg.overlay_opacity || 0;
+    return `linear-gradient(rgba(0,0,0,${o}),rgba(0,0,0,${o})), url('${bg.image.url}') ${bg.position || "center"}/${bg.fit || "cover"} no-repeat, ${bg.fallback_color || "#222"}`;
+  }
+  if (bg.mode === "gradient") {
+    const g = bg.gradient, cs = g.colors || [];
+    if (g.type === "linear") return `linear-gradient(135deg, ${[g.base, ...cs].join(",")})`;
+    const at = ["10% 6%", "94% 14%", "66% 100%", "50% 50%"], sz = ["36% 42%", "32% 40%", "42% 44%", "40% 40%"];
+    return cs.slice(0, 4).map((c, i) => `radial-gradient(${sz[i]} at ${at[i]}, ${rgba(c, g.opacity ?? 1)} 0%, ${rgba(c, 0)} 72%)`).join(",") + `, ${g.base}`;
+  }
+  return "#f3f5f9";
+}
+function pageBg(d) { return d.page_background || d.background_config; }
+function pageBase(d) {    // 整页背景的代表色：算卡片底色叠上去的实际颜色
+  const b = pageBg(d) || {};
+  if (b.mode === "color") return rgb(b.color);
+  if (b.mode === "gradient") return rgb(b.gradient.base);
+  if (b.mode === "image") return mix(rgb(b.fallback_color || "#333"), [0, 0, 0], b.overlay_opacity || 0);
+  return rgb("#f3f5f9");
+}
+const shadows = {none: "none", soft: "0 2px 10px rgba(18,28,48,.08)", raised: "0 10px 28px -8px rgba(18,28,48,.28)",
+  float: "0 26px 50px -30px rgba(18,28,48,.35), inset 0 1px 0 rgba(255,255,255,.7)"};
+function surface(d) {
+  const c = d.card_background_config || {}, base = pageBase(d);
+  if (c.mode !== "color") return base;
+  return mix(base, rgb(c.color), c.opacity ?? 1);
+}
+function inks(d) {
+  const dark = lum(surface(d)) < .3, t = (d.card_title_style || {}).color, ts = d.table_style || {};
+  const ok = t && Math.abs(lum(rgb(t)) - lum(surface(d))) > .25;
+  return dark ? {ink: ok ? t : "#F2F5FA", body: "#d6dde8", muted: "#a3aec0", dark}
+              : {ink: ok ? t : "#1b2440", body: ts.body_color || "#45506a", muted: "#8590a5", dark};
+}
+function cardStyle(d) {
+  const c = d.card_background_config || {}, blur = d.card_backdrop_blur || 0;
+  let s = `background:${c.mode === "color" ? rgba(c.color, c.opacity ?? 1) : "transparent"};border-radius:${d.card_border_radius ?? 12}px;`;
+  s += d.show_card_border ? `border:${d.card_border_width || 1}px solid ${d.card_border_color || "#dfe3ea"};` : "border:1px solid transparent;";
+  s += `box-shadow:${shadows[d.card_shadow] || "none"};`;
+  if (blur) s += `backdrop-filter:blur(${blur}px) saturate(1.4);-webkit-backdrop-filter:blur(${blur}px) saturate(1.4);`;
+  if (d.card_text_shadow) s += "text-shadow:0 1px 2px rgba(0,0,0,.45);";
+  return s;
+}
+function panelStyle(w) {
+  const b = w.background_config || {}, blur = w.blur || 0;
+  let s = `background:${b.mode === "color" ? rgba(b.color, b.opacity ?? 1) : "transparent"};`;
+  if (blur) s += `backdrop-filter:blur(${blur}px) saturate(1.4);-webkit-backdrop-filter:blur(${blur}px) saturate(1.4);`;
+  return s;
+}
+
+/* ── 示例看板的数：指标卡、明细表、概况文字（编造） ── */
+const R = M.board.results, C = M.board.cards;
+function fmt(v, c) {
+  if (v == null) return ["–", ""];
+  if (c.format === "wan") return [(v / 1e4).toFixed(1), "万" + (c.unit || "")];
+  if (c.format === "percent") return [(v * 100).toFixed(2), "%"];
+  return [Number(v).toLocaleString("zh-CN", {maximumFractionDigits: 2}), c.unit || ""];
+}
+function kpiHtml(cid, d, ik, pal) {
+  const r = R[cid], [now, prev] = r.rows[0], c = r.columns[0];
+  const [v, u] = fmt(now, c);
+  let cmp;
+  if (c.format === "percent") { const pp = (now - prev) * 100; cmp = [pp >= 0, Math.abs(pp).toFixed(2) + " 个点"]; }
+  else { const p = (now - prev) / prev * 100; cmp = [p >= 0, Math.abs(p).toFixed(1) + "%"]; }
+  const col = cmp[0] ? pal[1] : pal[3];
+  return `<div class="kv" style="color:${ik.ink}">${v}<small style="color:${ik.muted}">${u}</small></div>
+    <div class="kc" style="color:${ik.muted}"><span class="lb">较前一日 </span><b style="color:${col};white-space:nowrap">${cmp[0] ? "▲" : "▼"} ${cmp[1]}</b></div>`;
+}
+function summaryHtml(md, ik, pal) {
+  const ls = md.split("\n").filter(l => l.trim() && l.trim() !== ":::");
+  let title = ls[0].replace(/^:::summary\s*/, "");
+  if (!title) { ls.shift(); title = ls[0]; }
+  title = title.replace(/\*\*/g, "");
+  const li = ls.slice(1).map(l => "<li>" + esc(l.replace(/^- /, "")).replace(/\*\*(.+?)\*\*/g, `<b style="color:${ik.ink}">$1</b>`) + "</li>").join("");
+  return `<div class="sm" style="border-left:3px solid ${pal[0]};padding-left:12px;color:${ik.body}"><div class="h" style="color:${ik.ink}">${esc(title)}</div><ul>${li}</ul></div>`;
+}
+function tableHtml(cid, d, ik) {
+  const r = R[cid], ts = d.table_style || {}, line = ik.dark ? "rgba(255,255,255,.12)" : (ts.border_color || "#e6e9ef");
+  const head = ik.dark && lum(rgb(ts.header_background || "#fff")) > .5 ? "rgba(255,255,255,.08)" : (ts.header_background || "#f3f5f9");
+  const hc = ik.dark && lum(rgb(ts.header_color || "#000")) < .3 ? ik.ink : (ts.header_color || ik.ink);
+  const th = r.columns.map(c => `<th style="background:${head};color:${hc};border-color:${line}">${esc(c.label)}</th>`).join("");
+  const tr = r.rows.map(row => "<tr>" + row.map((v, i) => { const c = r.columns[i]; const t = c.role === "dimension" ? v : fmt(v, c.format === "wan" ? {...c, format: "raw"} : c).join(""); return `<td style="color:${ik.body};border-color:${line}">${esc(t)}</td>`; }).join("") + "</tr>").join("");
+  return `<table class="tb"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+/* ── 整页预览：对话区 + 问答框 + 看板画布 ── */
+let charts = [];
+function msg(who, text, w) {
+  if (who === "u") return `<div class="mu" style="background:${w.user_bubble.background};color:${w.user_bubble.color}">${esc(text)}</div>`;
+  const bs = w.bot_style || "quote", c = w.card || {};
+  const st = bs === "quote" ? `border-left:3px solid ${rgba(w.accent_color, .35)}` :
+             bs === "bubble" ? `background:${rgba(c.background_config.color, c.background_config.opacity ?? 1)}` : "";
+  return `<div class="mb ${bs}" style="${st}">${text}</div>`;
+}
+function stageHtml(d, layKey, chartTheme) {
+  const w = d.workbench, cp = d.composer, wc = w.card || {}, ik = inks(d);
+  const pal = TH[chartTheme].palette, chipBg = cp.chip_background_config || {};
+  const plan = `<div class="ic" style="${panelStyle(wc)}border:${wc.border_width ?? 1}px solid ${wc.border_color};border-radius:${wc.radius ?? 8}px">
+      <b>方案</b><ol><li>概况文字</li><li>四项指标卡</li><li>充值金额、各渠道 DAU 走势</li><li>渠道占比和排名</li><li>每日付费明细</li></ol>
+      <span class="act" style="background:${w.accent_color};color:${w.accent_text_color}">已出板</span></div>`;
+  const wb = `<div class="wbx"><div class="wbp" style="${panelStyle(w)}border:${w.border_width ?? 1}px solid ${w.border_color};border-radius:${w.radius ?? 8}px;color:${w.text_color}">
+    <div class="hd">对话 <span style="color:${w.muted_color};font-weight:400">· 示例游戏</span></div>
+    <div class="msgs">
+      ${msg("u", "做一块示例游戏付费日报，看 11-20 到 12-03", w)}
+      ${msg("b", "好的，按下面的方案出：", w)}
+      ${plan}
+      ${msg("b", `出好了。12-03 充值 <b>147.6 万</b>，比前一天多 7.9%。<div style="color:${w.muted_color};font-size:12px;margin-top:4px">10:42 · 用时 38 秒</div>`, w)}
+      ${st.last ? msg("u", st.last.said, w) + msg("b", esc(st.last.reply), w) : ""}
+    </div>
+    <div class="cpz">
+      <div class="chips">${["按渠道拆开看", "加一张留存走势", "排成一屏总览"].map(t => `<span style="background:${rgba(chipBg.color, chipBg.opacity ?? 1)};color:${cp.chip_color};border-color:${cp.chip_border_color}">${t}</span>`).join("")}</div>
+      <div class="inp" style="${panelStyle(cp)}border-radius:${Math.min(cp.radius ?? 999, 999)}px;color:${cp.placeholder_color}">
+        <span>继续问，或说想怎么改这块看板</span>
+        <i style="background:${cp.send_background}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${cp.send_color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i>
+      </div>
+    </div></div></div>`;
+  const lay = M.arrange[layKey], maxY = Math.max(...Object.values(lay).map(l => l.y + l.h));
+  const pbg = pageBg(d), dkPage = lum(pageBase(d)) < .3;
+  const tcol = dkPage ? "#F2F5FA" : ((d.dashboard_title_style || {}).color || "#1b2440");
+  let cards = "";
+  for (const [cid, l] of Object.entries(lay)) {
+    const c = C[cid], pos = `left:calc(${l.x / COLS * 100}% + 6px);width:calc(${l.w / COLS * 100}% - 12px);top:${l.y * ROW + 6}px;height:${l.h * ROW - 12}px;`;
+    if (cid === M.board.mascot) { cards += `<div class="cdx msc" style="${pos}"><img src="${IMG}mascot.png" alt="看板娘"></div>`; continue; }
+    const ts = d.card_title_style || {}, title = c.title ? `<div class="ct${ts.divider ? " dv" : ""}" style="color:${ik.ink};${ts.divider ? `border-bottom:1px solid ${ts.divider_color}` : ""}">${esc(c.title)}</div>` : "";
+    let body;
+    if (c.type === "kpi") body = `<div class="cb">${kpiHtml(cid, d, ik, pal)}</div>`;
+    else if (c.type === "summary" || c.type === "text") body = `<div class="cb">${summaryHtml(c.config.text_markdown, ik, pal)}</div>`;
+    else if (c.type === "table") body = `<div class="cb" style="overflow:auto">${tableHtml(cid, d, ik)}</div>`;
+    else body = `<div class="ch" data-chart="${cid}"></div>`;
+    cards += `<div class="cdx" style="${pos}${cardStyle(d)}">${title}${body}</div>`;
+  }
+  return `<div class="pg" style="background:${bgCss(pbg)}">${wb}
+    <div class="cv"><div class="bt" style="color:${tcol}">${esc(M.board.title)}</div>
+    <div class="cards" style="height:${maxY * ROW}px">${cards}</div></div></div>`;
+}
+function drawStage(d, layKey, chartTheme) {
+  charts.forEach(c => c.dispose()); charts = [];
+  $("#stage").innerHTML = stageHtml(d, layKey, chartTheme);
+  document.querySelectorAll("[data-chart]").forEach(el => {
+    const opt = (M.charts[chartTheme] || M.charts.biz)[el.dataset.chart];
+    if (!opt) return;
+    const ch = echarts.init(el, null, {renderer: "canvas"});
+    ch.setOption(clone(opt));
+    charts.push(ch);
+  });
+}
+addEventListener("resize", () => charts.forEach(c => c.resize()));
+
+/* ── 缩略预览 ── */
+function miniHtml(d, pal) {
+  const w = d.workbench, cp = d.composer, ik = inks(d), r = Math.min(d.card_border_radius ?? 12, 8);
+  const cs = cardStyle(d).replace(/border-radius:\d+px/, `border-radius:${r}px`).replace(/box-shadow:[^;]+;/, "");
+  const bars = [.55, .8, .62, 1, .72].map((h, i) => `<rect x="${i * 20 + 4}" y="${40 - h * 34}" width="12" height="${h * 34}" rx="2" fill="${pal[0]}"/>`).join("");
+  const line = `<polyline points="4,30 24,24 44,27 64,14 84,18 100,8" fill="none" stroke="${pal[1]}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<div class="mini" style="background:${bgCss(pageBg(d))}">
+    <div class="wb" style="${panelStyle(w)}border:1px solid ${w.border_color};border-radius:${Math.min(w.radius ?? 8, 9)}px">
+      <i style="width:70%;align-self:flex-end;background:${w.user_bubble.background}"></i>
+      <i style="width:82%;background:${rgba(w.text_color, .5)}"></i><i style="width:60%;background:${rgba(w.text_color, .3)}"></i>
+      <i style="width:46%;height:12px;background:${w.accent_color};opacity:.85"></i>
+      <div class="cp" style="${panelStyle(cp)}border-radius:${Math.min(cp.radius ?? 999, 8)}px"><i style="background:${cp.send_background}"></i></div>
+    </div>
+    <div class="bd">
+      <div class="cd" style="${cs}"><b style="background:${ik.muted}"></b><em style="background:${ik.ink}"></em></div>
+      <div class="cd" style="${cs}"><b style="background:${ik.muted}"></b><em style="background:${ik.ink};width:52%"></em></div>
+      <div class="cd wide" style="${cs}"><b style="background:${ik.muted};width:34%"></b><svg viewBox="0 0 104 42" preserveAspectRatio="none">${bars}${line}</svg></div>
+    </div></div>`;
+}
+function useTag(id) {
+  const on = PARTS.filter(p => st.skin[p] === id);
+  if (on.length === 4) return `<span class="tag use">在用</span>`;
+  if (on.length) return `<span class="tag part" title="${on.map(p => PN[p]).join("、")}在用">部分在用</span>`;
+  return "";
+}
+const toneName = {light: "浅色", dark: "深色", image: "带图"};
+function toneOf(id) {
+  if (TH[id]) return TH[id].tone;
+  const d = compose(Object.fromEntries(PARTS.map(p => [p, id])));
+  return (pageBg(d) || {}).mode === "image" ? "image" : lum(surface(d)) < .3 ? "dark" : "light";
+}
+
+/* ── 主题页 ── */
+function themeList() {
+  const items = [...M.themes.map(t => ({id: t.id, name: t.name, desc: t.description, src: "builtin"})),
+    ...saved.filter(t => t.kind === "theme").map(t => ({id: t.id, name: t.name, desc: `以${nameOf(t.spec.base)}为底 · ${t.mine ? "我存的" : t.owner + "共享"}${t.visibility === "project" ? " · 项目内共享" : " · 仅自己可见"}`, src: t.mine ? "mine" : "shared"}))];
+  return items.filter(i => (st.tone === "all" || toneOf(i.id) === st.tone) && (st.src === "all" || i.src === st.src));
+}
+function seg(key, opts) {
+  return `<div class="seg">${opts.map(([v, t]) => `<button data-seg="${key}" data-v="${v}" class="${st[key] === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
+}
+function renderSide() {
+  const side = $("#side");
+  if (st.tab === "layout") return renderLayoutSide();
+  if (st.edit) return renderEditor();
+  const cards = themeList().map(i => {
+    const d = compose(Object.fromEntries(PARTS.map(p => [p, i.id])));
+    const pal = TH[baseOf(i.id)].palette;
+    return `<div class="tc${st.sel === i.id ? " sel" : ""}" data-pick="${i.id}">
+      ${miniHtml(d, pal)}
+      <div class="nm">${esc(i.name)} ${useTag(i.id)} ${i.src !== "builtin" ? `<span class="tag mine">${i.src === "mine" ? "我的" : "项目共享"}</span>` : `<span class="tag">${toneName[toneOf(i.id)]}</span>`}</div>
+      <p class="ds">${esc(i.desc)}</p>
+      <div class="sw">${pal.map(c => `<i style="background:${c}"></i>`).join("")}</div></div>`;
+  }).join("");
+  side.innerHTML = `<div class="filters">${seg("tone", [["all", "全部"], ["light", "浅色"], ["dark", "深色"], ["image", "带图"]])}
+      ${seg("src", [["all", "全部来源"], ["builtin", "内置"], ["mine", "我的"], ["shared", "项目共享"]])}</div>
+    <div class="grid">${cards || ""}<div class="tc new" data-new="1"><b>+</b>以选中的主题为底自定义</div></div>`;
+}
+function previewSkin() {
+  const s = {...st.skin};
+  PARTS.forEach(p => { if (st.pick[p]) s[p] = st.sel; });
+  return s;
+}
+function lookValue() {
+  const on = PARTS.filter(p => st.pick[p]);
+  return on.length === 4 ? st.sel : Object.fromEntries(on.map(p => [p, st.sel]));
+}
+function reqText(ui) {
+  return `POST /chatbi/stream\n${JSON.stringify({query: "", ui_action: ui}, null, 2)}\n// 其余字段（会话、看板、令牌）同普通一轮；平台不问模型，直接改外观，按普通补丁下发 chatbi.board，版本号加一`;
+}
+function renderThemeBar() {
+  const t = tpl(st.sel), th = TH[st.sel], on = PARTS.filter(p => st.pick[p]);
+  const desc = th ? th.description : `以${nameOf(t.spec.base)}为底，改了${PARTS.filter(p => t.spec[p]).map(p => PN[p]).join("、") || "（未改）"}`;
+  const chks = PARTS.map(p => `<label class="chk${st.pick[p] ? " on" : ""}"><input type="checkbox" data-part="${p}" ${st.pick[p] ? "checked" : ""}>${PN[p]}<small>现：${esc(nameOf(st.skin[p]))}</small></label>`).join("");
+  const same = on.every(p => st.skin[p] === st.sel);
+  $("#bar").innerHTML = `<div class="row"><h2>${esc(nameOf(st.sel))}</h2>${useTag(st.sel)}<span class="sub" style="flex:1;min-width:200px">${esc(desc)}</span></div>
+    <div class="row">${chks}</div>
+    ${th && th.needs_image ? `<div class="note">自定义背景要用户给一张 https 图片。原型里用示例图代替；市场里套用时要先上传图，ui_action 目前还不能带图片地址（待后端补）。</div>` : ""}
+    <div class="row"><span class="sub">右侧是套用后的整页效果：没勾的部分保持当前看板的样子；图表配色由平台按卡片框换。</span><span class="sp"></span>
+      ${t && t.mine ? `<button class="btn" data-act="rename">改名 / 可见范围</button><button class="btn dan" data-act="del">删除</button>` : ""}
+      <button class="btn" data-act="custom">以此为底自定义</button>
+      <button class="btn pri" data-act="apply" ${!on.length || same ? "disabled" : ""}>${on.length === 4 ? "整套套用" : on.length ? `套用 ${on.length} 部分` : "先勾选部分"}</button></div>`;
+  $("#reqSum").textContent = "点「套用」会发出的请求";
+  $("#req").textContent = on.length ? reqText({action: "apply_look", value: lookValue()}) : "（没勾选任何部分）";
+}
+function applyLook() {
+  const v = lookValue(), on = PARTS.filter(p => st.pick[p]);
+  PARTS.forEach(p => { if (st.pick[p]) st.skin[p] = st.sel; });
+  st.last = {said: `【套用主题】${nameOf(st.sel)}`, reply: `外观换成${nameOf(st.sel)}（${on.map(p => PN[p]).join("、")}），图表配色跟着换了。`};
+  toast(`已套用：${nameOf(st.sel)} · ${on.map(p => PN[p]).join("、")}`);
+  $("#req").textContent = "已发出：\n" + reqText({action: "apply_look", value: v});
+  render();
+}
+
+/* ── 自定义编辑器 ── */
+const F = {
+  card: [["组", "卡片"], ["card_background_config", "bgc", "卡片底色"], ["card_backdrop_blur", "range", "毛玻璃", 0, 30, 1],
+    ["card_border_radius", "range", "圆角", 0, 64, 1], ["card_shadow", "select", "投影", M.shadows], ["card_text_shadow", "bool", "文字投影"],
+    ["组", "描边"], ["show_card_border", "bool", "显示描边"], ["card_border_color", "color", "描边色"], ["card_border_width", "range", "描边宽", 0, 6, 1],
+    ["组", "标题与表格"], ["card_title_style.color", "color", "卡片标题色"], ["table_style.header_background", "color", "表头底色"],
+    ["table_style.header_color", "color", "表头字色"], ["table_style.body_color", "color", "表格正文色"], ["table_style.border_color", "color", "表格线色"]],
+  workbench: [["组", "面板"], ["workbench.background_config", "bgc", "面板底色"], ["workbench.blur", "range", "毛玻璃", 0, 30, 1],
+    ["workbench.radius", "range", "圆角", 0, 40, 1], ["workbench.border_color", "color", "描边色"], ["workbench.border_width", "range", "描边宽", 0, 6, 1],
+    ["组", "文字与强调"], ["workbench.text_color", "color", "正文字色"], ["workbench.muted_color", "color", "次要字色"],
+    ["workbench.accent_color", "color", "强调色"], ["workbench.accent_text_color", "color", "强调上的字"],
+    ["组", "消息"], ["workbench.bot_style", "select", "助手消息", M.bot_styles], ["workbench.user_bubble.background", "color", "用户气泡底"],
+    ["workbench.user_bubble.color", "color", "用户气泡字"],
+    ["组", "方案卡、选项卡"], ["workbench.card.background_config", "bgc", "卡片底色"], ["workbench.card.radius", "range", "圆角", 0, 40, 1]],
+  composer: [["组", "输入条"], ["composer.background_config", "bgc", "输入条底色"], ["composer.blur", "range", "毛玻璃", 0, 30, 1],
+    ["composer.radius", "radius", "圆角"], ["composer.text_color", "color", "输入字色"], ["composer.placeholder_color", "color", "占位提示色"],
+    ["composer.send_background", "color", "发送键底色"], ["composer.send_color", "color", "发送键图标"],
+    ["组", "建议气泡"], ["composer.chip_background_config", "bgc", "气泡底色"], ["composer.chip_color", "color", "气泡字色"], ["composer.chip_border_color", "color", "气泡描边"]],
+};
+const getp = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
+function setp(o, p, v) { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => { a[k] = a[k] ?? {}; a = a[k]; }); a[ks.at(-1)] = v; }
+const glabel = {mesh: "柔光", linear: "线性"};
+function field(path, type, label, a, b, step) {
+  const v = getp(st.edit.d, path), code = `<code>${path.replace(/^(workbench|composer)\./, "$1.")}</code>`;
+  let ctl;
+  if (type === "color") ctl = `<input type="color" data-f="${path}" value="${hex6(v || "#000000")}"><span class="v">${hex6(v || "#000000")}</span>`;
+  else if (type === "range") ctl = `<input type="range" data-f="${path}" data-num="1" min="${a}" max="${b}" step="${step || 1}" value="${v ?? 0}"><span class="v">${v ?? 0}</span>`;
+  else if (type === "bool") ctl = `<input type="checkbox" data-f="${path}" data-bool="1" ${v ? "checked" : ""}>`;
+  else if (type === "select") ctl = `<select data-f="${path}">${a.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+  else if (type === "radius") ctl = `<input type="range" data-f="${path}" data-num="1" min="0" max="30" value="${v >= 999 ? 30 : v}" ${v >= 999 ? "disabled" : ""}><label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-pill="${path}" ${v >= 999 ? "checked" : ""}>胶囊</label>`;
+  else if (type === "bgc") {
+    const o = v || {mode: "color", color: "#ffffff", opacity: 1};
+    ctl = `<input type="color" data-f="${path}.color" value="${hex6(o.color)}"><input type="range" data-f="${path}.opacity" data-num="1" min="0" max="1" step="0.02" value="${o.opacity ?? 1}"><span class="v">${Math.round((o.opacity ?? 1) * 100)}%</span>`;
+  }
+  return `<div class="fd"><label>${label}</label><div class="ctl">${ctl}</div>${code}</div>`;
+}
+function bgFields() {
+  const pb = st.edit.d.page_background || st.edit.d.background_config, m = pb.mode;
+  let h = `<div class="fd"><label>类型</label><div class="ctl"><select data-bgmode="1">${[["color", "纯色"], ["gradient", "渐变"], ["image", "图片"]].map(([v, t]) => `<option value="${v}" ${v === m ? "selected" : ""}>${t}</option>`).join("")}</select></div><code>page_background.mode</code></div>`;
+  if (m === "color") h += field("page_background.color", "color", "颜色");
+  if (m === "gradient") {
+    h += `<div class="fd"><label>画法</label><div class="ctl"><select data-f="page_background.gradient.type">${["mesh", "linear"].map(o => `<option value="${o}" ${o === pb.gradient.type ? "selected" : ""}>${glabel[o]}</option>`).join("")}</select></div><code>gradient.type</code></div>`;
+    h += field("page_background.gradient.base", "color", "底色");
+    pb.gradient.colors.forEach((c, i) => h += field(`page_background.gradient.colors.${i}`, "color", ["左上光斑", "右上光斑", "下方光斑", "中间光斑"][i]));
+    h += field("page_background.gradient.opacity", "range", "光斑浓度", 0, 1, .05);
+  }
+  if (m === "image") {
+    h += `<div class="fd"><label>图片地址</label><div class="ctl"><input type="text" data-f="page_background.image.url" value="${esc(pb.image.url)}"></div><code>image.url（https）</code></div>`;
+    h += field("page_background.overlay_opacity", "range", "压暗", 0, .8, .05);
+    h += `<div class="fd"><label>示例图</label><div class="ctl" style="flex-wrap:wrap;gap:4px">${["anime", "sonar", "hud", "brand", "tank", "link"].map(n => `<button class="btn" style="padding:2px 8px;font-size:12px" data-img="${n}">${n}</button>`).join("")}</div></div>`;
+  }
+  return h;
+}
+function renderEditor() {
+  const tabs = PARTS.map(p => `<button data-etab="${p}" class="${st.etab === p ? "on" : ""}">${PN[p]}</button>`).join("");
+  const body = st.etab === "background" ? bgFields()
+    : F[st.etab].map(f => f[0] === "组" ? `<div class="gp">${f[1]}</div>` : field(...f)).join("");
+  $("#side").innerHTML = `<div class="ed"><div class="et">${tabs}</div><div class="ef">${body}</div></div>`;
+}
+function startEdit(fromSkin, baseName) {
+  const d = compose(fromSkin);
+  if (!d.page_background) d.page_background = clone(d.background_config);
+  st.edit = {d, base: baseOf(fromSkin.card), from: baseName};
+  st.etab = "card";
+  render();
+}
+function editSpec() {
+  const d = st.edit.d, card = {};
+  Object.keys(TH.biz.parts.card).concat(Object.keys(d).filter(k => k.startsWith("card_"))).forEach(k => { if (k in d && !["workbench", "composer"].includes(k)) card[k] = clone(d[k]); });
+  return {base: st.edit.base, card, workbench: clone(d.workbench), composer: clone(d.composer), background: clone(d.page_background)};
+}
+function renderEditBar() {
+  $("#bar").innerHTML = `<div class="row"><h2>自定义主题</h2><span class="sub" style="flex:1">以「${esc(st.edit.from)}」为底。左边四个分页对应四部分，改完右侧马上看到；图表配色沿用${esc(nameOf(st.edit.base))}那套（真实保存后平台按新卡片底色重新换色）。</span></div>
+    <div class="row"><span class="sp"></span><button class="btn" data-act="quit">放弃</button><button class="btn pri" data-act="saveEdit">保存为我的主题</button></div>`;
+  $("#reqSum").textContent = "保存会发出的请求";
+  $("#req").textContent = `POST /chatbi/templates\n${JSON.stringify({user_id: "…", project_id: "…", kind: "theme", name: "…", visibility: "private", spec: editSpec()}, null, 2)}`;
+}
+function saveDialog(kind, payload, onOk, preset) {
+  const p = preset || {name: "", visibility: "private"};
+  $("#dlgBody").innerHTML = `<h3>${preset ? "改名 / 可见范围" : kind === "theme" ? "保存为我的主题" : "保存为我的版式"}</h3>
+    <input type="text" id="dName" maxlength="30" placeholder="起个名字（30 字以内）" value="${esc(p.name)}">
+    <div class="rd"><label><input type="radio" name="vis" value="private" ${p.visibility === "private" ? "checked" : ""}> 仅自己可见</label>
+      <label><input type="radio" name="vis" value="project" ${p.visibility === "project" ? "checked" : ""}> 项目内共享</label></div>
+    <pre id="dReq"></pre>
+    <div class="row"><button class="btn" id="dNo">取消</button><button class="btn pri" id="dOk">保存</button></div>`;
+  const dlg = $("#dlg");
+  const upd = () => {
+    const body = {name: $("#dName").value.trim() || "…", visibility: document.querySelector("[name=vis]:checked").value};
+    $("#dReq").textContent = preset ? `PUT /chatbi/templates/${preset.id}\n${JSON.stringify(body, null, 2)}`
+      : `POST /chatbi/templates\n${JSON.stringify({user_id: "…", project_id: "…", kind, ...body, ...payload}, null, 2)}`;
+  };
+  dlg.oninput = upd; upd();
+  $("#dNo").onclick = () => dlg.close();
+  $("#dOk").onclick = () => {
+    const name = $("#dName").value.trim();
+    if (!name) { $("#dName").focus(); return; }
+    onOk(name, document.querySelector("[name=vis]:checked").value); dlg.close();
+  };
+  dlg.showModal(); $("#dName").focus();
+}
+const newId = () => "tpl_" + Math.random().toString(36).slice(2, 10);
+
+/* ── 版式页 ── */
+function ruleOf(id) { const t = tpl(id); return t ? t.spec : LY[id] || LY.standard; }
+const keyOf = (r, anime) => `${r.kpi}-${r.chart}-${Number(r.short).toFixed(1)}-${anime ? 1 : 0}`;
+const animeD = d => { const b = pageBg(d) || {}; return b.mode === "image" && String(b.image?.url).endsWith("anime.jpg"); };
+const isAnime = skin => animeD(compose(skin));
+function layThumb(key) {
+  const lay = M.arrange[key], maxY = Math.max(...Object.values(lay).map(l => l.y + l.h));
+  const col = {kpi: "#7aa2e3", summary: "#b9c4d6", text: "#b9c4d6", table: "#cfd6e2", image: "#f0b6c8"};
+  return `<svg viewBox="0 0 240 ${maxY * 4}" preserveAspectRatio="none">${Object.entries(lay).map(([cid, l]) =>
+    `<rect x="${l.x * 10 + 1.5}" y="${l.y * 4 + 1}" width="${l.w * 10 - 3}" height="${l.h * 4 - 2}" rx="2" fill="${col[C[cid].type] || "#2f5fb3"}" opacity="${col[C[cid].type] ? 1 : .75}"/>`).join("")}</svg>`;
+}
+function renderLayoutSide() {
+  const items = [...M.layouts.map(l => ({id: l.id, name: l.name, desc: l.description, rule: l, src: "builtin"})),
+    ...saved.filter(t => t.kind === "layout").map(t => ({id: t.id, name: t.name, desc: `指标卡一排至多 ${t.spec.kpi} 张，图 ${t.spec.chart} 张一排，图高 ${t.spec.short}`, rule: t.spec, src: t.mine ? "mine" : "shared"}))];
+  const anime = isAnime(st.skin), c = st.custom;
+  $("#side").innerHTML = `<div class="grid">${items.map(i => `<div class="tc lc${st.lsel === i.id ? " sel" : ""}" data-lpick="${i.id}">
+      <div class="lt">${layThumb(keyOf(i.rule, anime))}</div>
+      <div class="nm">${esc(i.name)} ${st.layout === i.id ? `<span class="tag use">在用</span>` : ""} ${i.src !== "builtin" ? `<span class="tag mine">我的</span>` : ""}</div>
+      <p class="ds">${esc(i.desc)}</p></div>`).join("")}
+      <div class="tc lc${st.lsel === "_custom" ? " sel" : ""}" data-lpick="_custom"><div class="lt">${layThumb(keyOf(c, anime))}</div>
+      <div class="nm">自定义</div><p class="ds">三个参数自己调，存成我的版式</p></div></div>
+    <div class="lay-ed"><h3>自定义版式</h3>
+      <div class="fd"><label>一排指标卡至多</label><div class="ctl"><input type="range" data-lay="kpi" min="1" max="6" value="${c.kpi}"><span class="v">${c.kpi} 张</span></div><code>spec.kpi 1–6</code></div>
+      <div class="fd"><label>一排图至多</label><div class="ctl"><input type="range" data-lay="chart" min="1" max="3" value="${c.chart}"><span class="v">${c.chart} 张</span></div><code>spec.chart 1–3</code></div>
+      <div class="fd"><label>图高比例</label><div class="ctl"><input type="range" data-lay="short" min="0.5" max="1" step="0.1" value="${c.short}"><span class="v">${Number(c.short).toFixed(1)}</span></div><code>spec.short 0.5–1</code></div>
+      <p class="sub" style="margin:8px 0 0;font-size:12px;color:var(--muted)">示例看板只有 4 张指标卡，一排 4 张以上看起来一样。缩略图和右侧都是后端 board.tidy 按这组参数排出来的位置。</p></div>`;
+}
+function renderLayoutBar() {
+  const id = st.lsel, isC = id === "_custom", r = isC ? st.custom : ruleOf(id), t = tpl(id);
+  const name = isC ? "自定义版式" : (t ? t.name : LY[id].name);
+  $("#bar").innerHTML = `<div class="row"><h2>${esc(name)}</h2>${st.layout === id ? `<span class="tag use">在用</span>` : ""}
+      <span class="sub" style="flex:1;min-width:200px">指标卡一排至多 ${r.kpi} 张 · 图 ${r.chart} 张一排 · 图高 ${Number(r.short).toFixed(1)}。卡片位置由平台重排后写进 cards[].layout，页面不用自己排。</span></div>
+    <div class="row"><span class="sub">右侧按当前主题（${esc(nameOf(st.skin.card))}）预览。</span><span class="sp"></span>
+      ${t && t.mine ? `<button class="btn dan" data-act="ldel">删除</button>` : ""}
+      ${isC ? `<button class="btn" data-act="lsave">保存为我的版式</button>` : ""}
+      <button class="btn pri" data-act="lapply" ${isC || st.layout === id ? "disabled" : ""} title="${isC ? "先保存，套用时用存下的 id" : ""}">套用版式</button></div>`;
+  $("#reqSum").textContent = isC ? "保存会发出的请求" : "点「套用版式」会发出的请求";
+  $("#req").textContent = isC ? `POST /chatbi/templates\n${JSON.stringify({user_id: "…", project_id: "…", kind: "layout", name: "…", visibility: "private", spec: {kpi: r.kpi, chart: r.chart, short: Number(r.short)}}, null, 2)}`
+    : reqText({action: "apply_layout", value: id});
+}
+
+/* ── 总渲染 ── */
+function renderCur() {
+  $("#cur").innerHTML = PARTS.map(p => `<span>${PN[p]} <b>${esc(nameOf(st.skin[p]))}</b></span>`).join("") +
+    `<span>版式 <b>${esc(tpl(st.layout)?.name || LY[st.layout]?.name)}</b></span>`;
+}
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === st.tab));
+  renderCur(); renderSide();
+  if (st.tab === "layout") {
+    renderLayoutBar();
+    const r = st.lsel === "_custom" ? st.custom : ruleOf(st.lsel);
+    drawStage(compose(st.skin), keyOf(r, isAnime(st.skin)), baseOf(st.skin.card));
+  } else if (st.edit) {
+    renderEditBar();
+    drawStage(st.edit.d, keyOf(ruleOf(st.layout), animeD(st.edit.d)), st.edit.base);
+  } else {
+    renderThemeBar();
+    const s = previewSkin();
+    drawStage(compose(s), keyOf(ruleOf(st.layout), isAnime(s)), baseOf(s.card));
+  }
+}
+function quick() {   // 编辑时只重画预览和请求，不重建表单（拖滑块不丢焦点）
+  renderEditBar();
+  drawStage(st.edit.d, keyOf(ruleOf(st.layout), animeD(st.edit.d)), st.edit.base);
+}
+
+/* ── 交互 ── */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-seg],[data-pick],[data-new],[data-act],[data-etab],[data-lpick],[data-img]");
+  if (!t) return;
+  const ds = t.dataset;
+  if (ds.tab) { st.tab = ds.tab; st.edit = null; return render(); }
+  if (ds.seg) { st[ds.seg] = ds.v; return renderSide(); }
+  if (ds.pick) { if (ds.pick !== st.sel) PARTS.forEach(p => st.pick[p] = true); st.sel = ds.pick; return render(); }
+  if (ds.new) return startEdit(Object.fromEntries(PARTS.map(p => [p, st.sel])), nameOf(st.sel));
+  if (ds.etab) { st.etab = ds.etab; return renderEditor(); }
+  if (ds.lpick) { st.lsel = ds.lpick; return render(); }
+  if (ds.img) { st.edit.d.page_background.image.url = IMG + ds.img + ".jpg"; renderEditor(); return quick(); }
+  const a = ds.act;
+  if (a === "apply") return applyLook();
+  if (a === "custom") return startEdit(previewSkin(), nameOf(st.sel));
+  if (a === "quit") { st.edit = null; return render(); }
+  if (a === "saveEdit") return saveDialog("theme", {spec: editSpec()}, (name, vis) => {
+    const id = newId();
+    saved.push({id, kind: "theme", name, visibility: vis, owner: "我", mine: true, spec: editSpec(), updated_at: "2026-12-10"});
+    persist(); st.edit = null; st.sel = id; PARTS.forEach(p => st.pick[p] = true); st.src = "all"; st.tone = "all"; toast(`已存为「${name}」，在「我的」里`); render();
+  });
+  if (a === "rename") { const t0 = tpl(st.sel); return saveDialog("theme", {}, (name, vis) => { t0.name = name; t0.visibility = vis; persist(); render(); }, t0); }
+  if (a === "del") {
+    const t0 = tpl(st.sel); saved = saved.filter(x => x !== t0); persist();
+    PARTS.forEach(p => { if (st.skin[p] === t0.id) st.skin[p] = baseOf(t0.id) || "biz"; });
+    st.sel = "biz"; toast(`已删除「${t0.name}」 · DELETE /chatbi/templates/${t0.id}`); return render();
+  }
+  if (a === "lapply") {
+    st.layout = st.lsel; const n = tpl(st.lsel)?.name || LY[st.lsel].name;
+    st.last = {said: `【套用版式】${n}`, reply: `版式换成${n}，卡片按新版式重排了。`};
+    toast(`已套用版式：${n}`); $("#req").textContent = "已发出：\n" + reqText({action: "apply_layout", value: st.lsel}); return render();
+  }
+  if (a === "lsave") return saveDialog("layout", {spec: {...st.custom, short: Number(st.custom.short)}}, (name, vis) => {
+    const id = newId(); saved.push({id, kind: "layout", name, visibility: vis, owner: "我", mine: true, spec: {...st.custom, short: Number(st.custom.short)}, updated_at: "2026-12-10"});
+    persist(); st.lsel = id; toast(`已存为「${name}」`); render();
+  });
+  if (a === "ldel") { const t0 = tpl(st.lsel); saved = saved.filter(x => x !== t0); persist(); if (st.layout === t0.id) st.layout = "standard"; st.lsel = "standard"; return render(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.part) { st.pick[t.dataset.part] = t.checked; return render(); }
+  if (t.dataset.bgmode) {
+    const m = t.value, d = st.edit.d, old = d.page_background || {};
+    const base = old.mode === "color" ? old.color : old.mode === "gradient" ? old.gradient.base : old.fallback_color || "#E7EBF0";
+    d.page_background = m === "color" ? {mode: "color", color: base}
+      : m === "gradient" ? {mode: "gradient", gradient: {type: "mesh", base, colors: ["#7ED6CC", "#AAC5F2", "#F6BE9C"], opacity: .6}, fallback_color: base}
+      : {mode: "image", image: {url: IMG + "anime.jpg"}, fit: "cover", position: "center", overlay_opacity: .3, fallback_color: base};
+    d.background_config = m === "gradient" ? {mode: "color", color: base} : clone(d.page_background);
+    renderEditor(); return quick();
+  }
+  if (t.dataset.pill) { setp(st.edit.d, t.dataset.pill, t.checked ? 999 : 16); renderEditor(); return quick(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.lay) { st.custom[t.dataset.lay] = Number(t.value); st.lsel = "_custom"; return render(); }
+  if (!t.dataset.f || !st.edit) return;
+  let v = t.dataset.bool ? t.checked : t.dataset.num ? Number(t.value) : t.value;
+  setp(st.edit.d, t.dataset.f, v);
+  if (t.dataset.f.startsWith("page_background")) { const pb = st.edit.d.page_background; st.edit.d.background_config = pb.mode === "gradient" ? {mode: "color", color: pb.gradient.base} : clone(pb); }
+  const out = t.parentElement.querySelector(".v");
+  if (out) out.textContent = t.type === "color" ? v : t.dataset.f.endsWith("opacity") && t.max === "1" && !t.dataset.f.includes("gradient") ? Math.round(v * 100) + "%" : v;
+  quick();
+});
+$("#saveCur").onclick = () => {
+  const spec = {base: baseOf(st.skin.card)};
+  PARTS.forEach(p => { if (st.skin[p] !== st.skin.card || tpl(st.skin[p])) { const f = partOf(st.skin[p], p); spec[p] = p === "card" ? f : p === "background" ? f.page_background : f[p]; } });
+  saveDialog("theme", {from_display: "（当前看板的 display，平台抽成模板）"}, (name, vis) => {
+    const id = newId(); saved.push({id, kind: "theme", name, visibility: vis, owner: "我", mine: true, spec, updated_at: "2026-12-10"});
+    persist(); st.tab = "theme"; st.edit = null; st.sel = id; PARTS.forEach(p => st.pick[p] = true); toast(`已把当前外观存为「${name}」`); render();
+  });
+};
+(function fromHash() {   // 链接可直达某个状态：#sel=anime&pick=card,background&tab=layout&edit=1
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (TH[h.get("sel")]) st.sel = h.get("sel");
+  if (h.get("pick")) { const on = h.get("pick").split(","); PARTS.forEach(p => st.pick[p] = on.includes(p)); }
+  if (h.get("tab") === "layout") st.tab = "layout";
+  if (LY[h.get("lsel")] || h.get("lsel") === "_custom") st.lsel = h.get("lsel");
+  if (h.get("edit")) { render(); startEdit(Object.fromEntries(PARTS.map(p => [p, st.sel])), nameOf(st.sel)); if (h.get("etab")) { st.etab = h.get("etab"); render(); } return; }
+  render();
+})();
+</script>
+</body>
+</html>
