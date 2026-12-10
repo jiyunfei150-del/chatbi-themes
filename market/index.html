@@ -373,7 +373,7 @@ function stageHtml(d, layKey, chartTheme) {
     cards += `<div class="cdx" style="${pos}${cardStyle(d)}">${title}${body}</div>`;
   }
   return `<div class="pg" style="background:${bgCss(pbg)}">${wb}
-    <div class="cv"><div class="bt" style="color:${tcol}">${esc(M.board.title)}</div>
+    <div class="cv"><div class="bt" style="color:${tcol};${(pbg || {}).mode === "image" ? "text-shadow:0 1px 3px rgba(0,0,0,.6)" : ""}">${esc(M.board.title)}</div>
     <div class="cards" style="height:${maxY * ROW}px">${cards}</div></div></div>`;
 }
 function drawStage(d, layKey, chartTheme) {
